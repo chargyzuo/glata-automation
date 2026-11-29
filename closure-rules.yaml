@@ -24,10 +24,69 @@ planned:
 ordinary:
   # 所有普通规则在同一列表，按顺序匹配 Subject。
   branches:
-    - id: network
+    - id: internet_circuit
       when:
-        regex: '\d+F-V?SPOKE|\d+G-V?SPOKE|ADSL-ISP Down|INTERNET-[ABCD](?![A-Z0-9])'
+        regex: '\d+F-V?SPOKE|\d+G-V?SPOKE|ADSL-ISP Down|INTERNET-[ABCDE](?![A-Z0-9])'
         ignore_case: true
       resolve:
         tech_catalog: [Network, WAN&Internet, internet]
+        reason_of_alert: [Network Alert, Network Issues]
+
+    - id: default_route_change
+      when:
+        all:
+          - field: subject
+            regex: 'CSW'
+           
+          - field: description
+            contains_any: ['Default Route is Changed']
+      resolve:
+        tech_catalog: [Network, Wired, Switch configuration related] 
+        reason_of_alert: [Network Alert, Network Issues]
+
+    
+    - id: wac_snmp_unreachable
+      when:
+        all:
+          - field: subject
+            regex: 'WAC'
+            
+          - field: description
+            contains_any: ['WAC SNMP Unreachable']
+      resolve:
+        tech_catalog: [Network, Wireless, Wireless controller infra] 
+        reason_of_alert: [Network Alert, Network Issues]
+
+    - id: macmini_dns
+      when:
+        all:
+          - field: subject
+            regex: 'MacMini-DNS|Macmini0[0-3]'
+          - field: description
+            contains_any: ['DNSS Packet Loss Greater']
+      resolve:
+        tech_catalog: [Network, WAN&Internet, Other circuit] 
+        reason_of_alert: [Network Alert, Network Issues]
+
+
+    - id: isp_down
+      when:
+        all:
+          - field: subject
+            regex: 'CSW'
+          - field: description
+            contains_any: ['ISP Down']
+      resolve:
+        tech_catalog: [Network, WAN&Internet, internet] 
+        reason_of_alert: [Network Alert, Network Issues]
+
+    - id: other_circuit
+      when:
+        all:
+          - field: subject
+            regex: 'DSW0[1-2]'
+          - field: description
+            contains_any: ['Icmp Packet Loss Greater than']
+      resolve:
+        tech_catalog: [Network, WAN&Internet, Other circuit] 
         reason_of_alert: [Network Alert, Network Issues]
