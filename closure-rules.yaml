@@ -61,7 +61,7 @@ ordinary:
       when:
         all:
           - field: subject
-            regex: 'MacMini-DNS|Macmini0[0-3]|Macmini-DNS0[1-3]|CSW0[1-3]'
+            regex: 'MacMini-DNS|Macmini0[1-3]|MacMini0[1-3]|Macmini-DNS0[1-3]|CSW0[1-3]'
           - field: description
             contains_any: ['Packet Loss Greater']
       resolve:
