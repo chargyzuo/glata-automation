@@ -63,7 +63,7 @@ ordinary:
           - field: subject
             regex: 'MacMini-DNS|Macmini0[1-3]|MacMini0[1-3]|Macmini-DNS0[1-3]|CSW0[1-3]|\d+-WAC|\d+-WAC0[1-3]'
           - field: description
-            contains_any: ['Packet Loss Greater']
+            contains_any: ['Packet Loss Greater', 'Icmp Unreachable']
       resolve:
         tech_catalog: [Network, WAN&Internet, Other circuit] 
         reason_of_alert: [Network Alert, Network Issues]
@@ -73,7 +73,7 @@ ordinary:
       when:
         all:
           - field: subject
-            regex: 'CSW'
+            regex: 'CSW|INTERNET-[A-C]'
           - field: description
             contains_any: ['ISP Down']
       resolve:
