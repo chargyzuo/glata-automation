@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { manualPause } from './interactive.mjs';
 import { parseArgs } from './rules.mjs';
-import { createGlataWorkflow, START } from './workflow.mjs';
+import { createGlataWorkflow, describeStartupFailure, START } from './workflow.mjs';
 import { createTicketCloser, reportUnclassifiedPlanned } from './close-ticket.mjs';
 import { extractAlarmSubjects } from './alarm-subjects.mjs';
 import { DEFAULT_VIEW } from './views.mjs';
@@ -96,10 +96,12 @@ try {
   }
   await log('run_complete', { submitted, logFile });
 } catch (error) {
+  const phase = error.phase ?? 'startup';
+  const failure = phase === 'startup' ? describeStartupFailure(page, error) : { message: error.message };
   try { await page.screenshot({ path: path.join(artifactDir, 'error.jpg') }); } catch {}
-  await log('stopped', { id: error.ticketId ?? activeId, phase: error.phase ?? 'startup',
-    message: error.message, outcomeUnknown: error.outcomeUnknown ?? false });
-  console.error('已停止。先检查日志和当前工单状态，再决定是否重跑。');
+  await log('stopped', { id: error.ticketId ?? activeId, phase, ...failure,
+    outcomeUnknown: error.outcomeUnknown ?? false });
+  if (!failure.login) console.error('已停止。先检查日志和当前工单状态，再决定是否重跑。');
   process.exitCode = 1;
 } finally {
   try { await reportUnclassifiedPlanned(results, log); }

@@ -2,7 +2,7 @@ import { mkdir, appendFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { canPause, manualPause } from './interactive.mjs';
-import { createGlataWorkflow, START } from './workflow.mjs';
+import { createGlataWorkflow, describeStartupFailure, START } from './workflow.mjs';
 import { createTicketCloser, reportUnclassifiedPlanned } from './close-ticket.mjs';
 import { parseConcurrentArgs, allocateTickets, bindAssignedWorkflow, runConcurrentBatches } from './concurrent.mjs';
 import { captureUnrecovered, withUnrecoveredGuard } from './unrecovered.mjs';
@@ -91,8 +91,9 @@ async function main() {
     await log('concurrent_run_complete', { mode: allocation.mode, submitted: result.submitted, prepared: result.prepared,
       errors: result.errors.length, logFile });
   } catch (error) {
+    const failure = describeStartupFailure(listPage, error);
     try { if (listPage && !listPage.isClosed()) await listPage.screenshot({ path: path.join(artifactDir, 'startup-error.jpg') }); } catch {}
-    await log('stopped', { phase: 'startup', message: error.message, outcomeUnknown: false });
+    await log('stopped', { phase: 'startup', ...failure, outcomeUnknown: false });
     process.exitCode = 1;
   } finally {
     if (context) await context.close();

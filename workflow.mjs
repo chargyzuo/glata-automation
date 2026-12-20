@@ -12,6 +12,18 @@ import { getClosureConfig } from './closure-config.mjs';
 export { BASE };
 export const START = DEFAULT_VIEW.url;
 
+export function describeStartupFailure(page, error) {
+  const url = page?.url() ?? '';
+  if (/^https:\/\/(?:accounts|open)\.feishu\.cn\/open-apis\/authen\/v1\/index\/?(?:[?#]|$)/.test(url)) {
+    return {
+      reason: 'glata_authorization_required',
+      message: 'Glata 跳转到了飞书授权页，启动时未能进入 Service Desk。',
+      login: '在项目目录运行 npm run login。在弹出的窗口完成飞书登录，出现授权提示时点击 Authorize。看到 Glata 工单列表后，回终端按 Enter 保存会话，再运行原命令。',
+    };
+  }
+  return { message: error.message };
+}
+
 export function createGlataWorkflow(page, { log = async () => {}, artifactDir = null } = {}) {
   const panel = () => page.getByRole('tabpanel', { name: 'Details', exact: true });
   const dialog = () => page.getByRole('dialog', { name: 'Resolve', exact: true });
