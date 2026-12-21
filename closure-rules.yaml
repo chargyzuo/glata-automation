@@ -90,3 +90,14 @@ ordinary:
       resolve:
         tech_catalog: [Network, WAN&Internet, Other circuit] 
         reason_of_alert: [Network Alert, Network Issues]
+
+    - id: wac_auth
+      when:
+        all:
+          - field: subject
+            regex: 'WAC0[1-2]|AC0[1-2]'
+          - field: description
+            contains_any: ['WAC Auth Server Out Of Service ']
+      resolve:
+        tech_catalog: [Network, Authentication, Freeradius]
+        reason_of_alert: [Network Alert, Planned Events/Changes were not suppressed]
